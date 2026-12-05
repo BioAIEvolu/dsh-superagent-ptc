@@ -29,8 +29,8 @@
         "zh": "SuperAgent PTC"
       },
       "description": {
-        "en": "Long-task supervision preset for DeepSeek Harness: versioned goal anchors, Mandate delegation contracts, an independent read-only Reviewer, typed evidence gates and crash-safe SnapshotProof recovery. Native PTC execution, no second agent loop.",
-        "zh": "DSH 长任务监督预设：在原生 Agent/Session 之上叠加 Run→Anchor→Mandate→Evidence→Decision 监管状态机，PTC 原生事件链为证据底座。"
+        "en": "Long-task supervision preset for DeepSeek Harness: versioned goal anchors, Mandate delegation contracts, an independent read-only Reviewer, typed evidence gates and crash-safe SnapshotProof recovery. Native PTC execution, no second agent loop. Bug reports and feature requests are welcome through GitHub Issues; usage questions go to Discussions.",
+        "zh": "DSH 长任务监督预设：在原生 Agent/Session 之上叠加 Run→Anchor→Mandate→Evidence→Decision 监管状态机，PTC 原生事件链为证据底座。欢迎通过 GitHub Issues 提交 Bug 与功能建议，使用问题请到 Discussions。"
       },
       "icon": "https://raw.githubusercontent.com/BioAIEvolu/dsh-superagent-ptc/main/docs/images/icon.svg",
       "homepage": "https://github.com/BioAIEvolu/dsh-superagent-ptc#readme",
@@ -54,6 +54,17 @@
         ]
       },
       "versions": [
+        {
+          "version": "0.1.12",
+          "publishTimestamp": 1796460360,
+          "source": {
+            "type": "npm",
+            "registry": "https://registry.npmjs.org/"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0-0"
+          }
+        },
         {
           "version": "0.1.11",
           "publishTimestamp": 1795751514,
