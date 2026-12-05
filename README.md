@@ -11,6 +11,8 @@
 [![许可 MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5-6f42c1)](https://github.com/deepseek-ai/deepseek-harness)
 [![测试](https://img.shields.io/badge/tests-214%2F214-brightgreen)](docs/VALIDATION.md)
+[![Issues](https://img.shields.io/github/issues/BioAIEvolu/dsh-superagent-ptc?style=flat-square)](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues)
+[![Discussions](https://img.shields.io/github/discussions/BioAIEvolu/dsh-superagent-ptc?style=flat-square)](https://github.com/BioAIEvolu/dsh-superagent-ptc/discussions)
 
 > **DeepSeek Harness 的长任务监督层**——版本化锚点、有界委派、独立验收、证据放行。
 
@@ -262,16 +264,18 @@ pnpm typecheck && pnpm build && pnpm test
 
 ## 参与贡献
 
-欢迎 Issue 与 PR：
+欢迎 Issue 与 PR，完整流程见 [CONTRIBUTING.md](CONTRIBUTING.md)：
 
-- **报问题**：在 [Issues](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues) 里附上 DSH 版本、复现步骤、预期与实际行为；日志先脱敏再贴。
+- **报问题**：在 [Issues](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues/new/choose) 选择“Bug 报告”，附上 DSH 版本、复现步骤、预期与实际行为；日志先脱敏再贴。
 - **提改动**：fork 后开分支，保持 `pnpm typecheck && pnpm build && pnpm test` 全绿；核心状态机（`src/core`）的改动需要正反两例测试。
 - **保持聚焦**：一次 PR 只解决一件事，不做无关重构；PR 描述里写清改了什么、怎么验证的（命令与回执）。
 - **安全类问题**：不要在公开 Issue 里贴密钥或完整日志，先脱敏，或在 Issue 中说明已脱敏的部分。
 
 ## 社区与反馈
 
-- **问题与建议**：[GitHub Issues](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues)
+- **Bug 与功能建议**：[GitHub Issues](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues/new/choose)（已提供 Bug / Feature 模板）
+- **使用问题与讨论**：[Discussions](https://github.com/BioAIEvolu/dsh-superagent-ptc/discussions)
+- **贡献指南**：[CONTRIBUTING.md](CONTRIBUTING.md)
 - **插件市场与社区目录**：[awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)、DSH → 设置 → 插件 → 发现（索引见[安装](#安装)一节）
 
 这个项目来自一次真实的群聊讨论（见[致谢](#致谢)），欢迎把你在长任务委派里的真实用法、失败案例和改进想法带回来。
