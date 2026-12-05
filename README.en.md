@@ -11,6 +11,8 @@
 [![license MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-0.2.2--rc.5-6f42c1)](https://github.com/deepseek-ai/deepseek-harness)
 [![tests](https://img.shields.io/badge/tests-214%2F214-brightgreen)](docs/VALIDATION.md)
+[![Issues](https://img.shields.io/github/issues/BioAIEvolu/dsh-superagent-ptc?style=flat-square)](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues)
+[![Discussions](https://img.shields.io/github/discussions/BioAIEvolu/dsh-superagent-ptc?style=flat-square)](https://github.com/BioAIEvolu/dsh-superagent-ptc/discussions)
 
 > **Long-task supervision layer for DeepSeek Harness** — versioned anchors, bounded delegation, independent acceptance, evidence-gated release.
 
@@ -262,16 +264,18 @@ pnpm typecheck && pnpm build && pnpm test
 
 ## Contributing
 
-Issues and PRs are welcome:
+Issues and PRs are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow:
 
-- **Reporting a problem**: open a GitHub [issue](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues) with your DSH version, reproduction steps, expected vs. actual behavior; sanitize logs before pasting.
+- **Reporting a problem**: open the [Bug report form](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues/new/choose) with your DSH version, reproduction steps, expected vs. actual behavior; sanitize logs before pasting.
 - **Proposing changes**: fork, branch, and keep `pnpm typecheck && pnpm build && pnpm test` green; changes to the core state machine (`src/core`) need both positive and negative test cases.
 - **Stay focused**: one thing per PR, no unrelated refactoring; describe what changed and how you verified it (commands and receipts) in the PR description.
 - **Security-sensitive reports**: do not paste secrets or raw logs into public issues — sanitize first, and say what you removed.
 
 ## Community and feedback
 
-- **Issues and ideas**: [GitHub Issues](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues)
+- **Bugs and feature requests**: [GitHub Issues](https://github.com/BioAIEvolu/dsh-superagent-ptc/issues/new/choose) (Bug and Feature forms included)
+- **Usage questions and discussion**: [Discussions](https://github.com/BioAIEvolu/dsh-superagent-ptc/discussions)
+- **Contribution guide**: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Plugin markets**: [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin), or DSH -> Settings -> Plugins -> Discover (index URL in [Install](#install))
 
 This project grew out of a real group discussion (see [Acknowledgements](#acknowledgements)); bring back your real long-task delegation stories, failures and ideas.

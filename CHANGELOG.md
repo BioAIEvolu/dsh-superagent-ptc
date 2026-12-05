@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.12] - 2026-12-05
+
+### Docs
+
+- Added Bug and Feature issue forms, a contribution guide, README feedback badges and a Discussions entry point so users can report problems with structured context.
+
 ## [0.1.11] - 2026-11-27
 
 ### Fixed
