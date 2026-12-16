@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { Session, SessionId } from "@deepseek-ai/dsh-session";
+import { Session } from "@deepseek-ai/dsh-session-store";
+import { SessionId, checkSessionLog, buildSessionHeader } from "@deepseek-ai/dsh-session";
+import { ArraySessionData } from "@deepseek-ai/dsh-session-data";
 import { SuperAgentCore, type RunState, type SnapshotProof } from "../../src/core/index.ts";
 import { snapshotDigest } from "../../src/host/digest.ts";
 import { HostError } from "../../src/host/errors.ts";
@@ -8,7 +10,9 @@ import { NativeSnapshotProofStore } from "../../src/host/proof.ts";
 import { createInput, drivers } from "./helpers.ts";
 
 function nativeFixture() {
-  const session = Session.create(SessionId("root-proof"));
+  const sessionId = SessionId("root-proof");
+  const log = checkSessionLog(sessionId, buildSessionHeader(sessionId), [], undefined, "snapshot");
+  const session = Session.fromData(new ArraySessionData(log, {} as never), { mode: "create" });
   session.append("turn/start", { turn: 1 }); // proof must have positive native seq required by core.
   const root = { id: session.id, session, status: "idle" };
   let flushResult = true;

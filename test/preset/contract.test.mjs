@@ -29,7 +29,7 @@ test('package identity, exports, files, and DSH engine match the build contract'
   assert.ok(read('README.md').startsWith('# SuperAgent PTC\n'))
   assert.ok(read('docs/ARCHITECTURE.md').startsWith('# SuperAgent PTC 架构\n'))
   assert.ok(read('docs/VALIDATION.md').startsWith('# SuperAgent PTC 验证记录\n'))
-  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.5 <0.3.0-0')
+  assert.equal(pkg.engines.dsh, '>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0')
   assert.equal(pkg.dsh.manifestVersion, 1)
   assert.equal(pkg.dsh.bundle.patch, './cordis.patch.yml')
   assert.deepEqual(pkg.dsh.client, {
@@ -49,11 +49,12 @@ test('package identity, exports, files, and DSH engine match the build contract'
 
 test('runtime, peer, and development dependencies match real host/client imports', () => {
   assert.deepEqual(pkg.dependencies, { zod: '4.6.6' })
-  const range = '>=0.2.2-rc.5 <0.3.0-0'
+  const range = '>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0'
   assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-tools'], range)
   assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-session'], range)
+  assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-session-store'], range)
   assert.equal(pkg.peerDependencies['@deepseek-ai/dsh-storage-domain'], range)
-  assert.equal(pkg.peerDependencies.react, '^18.2.0')
+  assert.equal(pkg.peerDependencies.react, '^18.2.0 || ^19.0.0')
 
   const pinned = [
     '@deepseek-ai/dsh-agent',
@@ -71,15 +72,15 @@ test('runtime, peer, and development dependencies match real host/client imports
     '@deepseek-ai/dsh-system-prompt',
     '@deepseek-ai/dsh-tools',
   ]
-  for (const name of pinned) assert.equal(pkg.devDependencies[name], '0.2.2-rc.5', name)
+  for (const name of pinned) assert.equal(pkg.devDependencies[name], '0.3.0-rc.2', name)
   for (const [name, version] of Object.entries(pkg.devDependencies)) {
     if (name.startsWith('@deepseek-ai/') && name !== '@deepseek-ai/cordis') {
-      assert.equal(version, '0.2.2-rc.5', 'development dependency not pinned to rc.5: ' + name)
+      assert.equal(version, '0.3.0-rc.2', 'development dependency not pinned to rc.2: ' + name)
     }
   }
   assert.equal(pkg.devDependencies['@deepseek-ai/cordis'], '^4.0.4')
-  assert.equal(pkg.devDependencies['@types/react'], '^18.3.12')
-  assert.equal(pkg.devDependencies.react, '^18.3.1')
+  assert.equal(pkg.devDependencies['@types/react'], '~19.3')
+  assert.equal(pkg.devDependencies.react, '^19.3.1')
   assert.equal(pkg.devDependencies.esbuild, '^0.25.0')
   assert.equal(pkg.devDependencies['react-dom'], undefined)
   assert.equal(pkg.devDependencies['@types/react-dom'], undefined)
@@ -110,7 +111,7 @@ test('one declaration registers only the super-agent preset', () => {
 })
 
 test('the current PTC executor is direct and the deprecated wrapper is absent', () => {
-  assert.match(patch, /- id: tool-executor-ptc\r?\n\s+name: '@deepseek-ai\/dsh-tool-executor-ptc'/)
+  assert.match(patch, /- id: tool-registry-ptc\r?\n\s+name: '@deepseek-ai\/dsh-tool-registry-ptc'/) 
   assert.ok(!patch.includes('@deepseek-ai/dsh-agent-tool-presentation'))
   assert.ok(!patch.includes('id: tool-presentation'))
   assert.ok(!patch.includes('mode: ptc'))
@@ -140,7 +141,7 @@ test('the preset retains the official coding, goal, delegation, and support tool
     '@deepseek-ai/dsh-tool-ask-user',
     '@deepseek-ai/dsh-tool-todo',
     '@deepseek-ai/dsh-tool-web',
-    '@deepseek-ai/dsh-tool-executor-ptc',
+    '@deepseek-ai/dsh-tool-registry-ptc',
     '@deepseek-ai/dsh-tool-present',
     '@deepseek-ai/dsh-tool-office',
   ]

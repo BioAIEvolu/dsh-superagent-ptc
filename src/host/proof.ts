@@ -1,6 +1,6 @@
 import type { Context } from "@deepseek-ai/cordis";
 import type { Agent } from "@deepseek-ai/dsh-agent";
-import { appendPluginRecord, pluginRecordOf } from "@deepseek-ai/dsh-session";
+import { appendPluginRecord, pluginRecordOf } from "./session-compat.ts";
 import type {} from "@deepseek-ai/dsh-session-query";
 import type { RunState, SnapshotProof } from "../core/index.ts";
 import { snapshotDigest, snapshotMatchingProof } from "./digest.ts";

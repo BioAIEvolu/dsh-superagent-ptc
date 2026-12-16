@@ -138,7 +138,7 @@ A Worker stands by until it receives the complete current Mandate and action. Ma
 
 ## Install
 
-Requires DSH `>=0.2.2-rc.5 <0.3.0-0` and Node `^22.19.0 || >=24`.
+Requires DSH `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0` and Node `^22.19.0 || >=24`.
 
 ```bash
 # install from npm into the current profile
@@ -217,7 +217,7 @@ Every write action carries `expectedRevision` and `expectedGeneration`; conflict
 
 | Item | Value |
 | --- | --- |
-| DSH | `>=0.2.2-rc.5 <0.3.0-0` (validated on `0.2.2-rc.5`) |
+| DSH | `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0` (validated on `0.2.2-rc.5`; 0.3 line pending live verification) |
 | Node | `^22.19.0 || >=24.0.0` |
 | Host peers | `dsh-session`, `dsh-storage-domain`, `dsh-tools`, `react` |
 | Client | web surface; `@deepseek-ai/dsh-client-connection`, `ui-conversation`, `ui-sidebar-right`, `ui-subagent` |

@@ -102,7 +102,9 @@ export async function inspectMandateRoute(
   let lastRequestRoute: ModelRoute | null = null;
   let requestReadError: string | undefined;
   try {
-    lastRequestRoute = routeFrom(await ctx.sessionQuery.inspectSession(agent.id, session => session.requestHeader()?.config, signal));
+    // 0.3.0-rc.2 removed sessionQuery.inspectSession; the live Agent's Session exposes requestHeader() directly.
+    const liveSession = (agent as unknown as { session?: { requestHeader?: () => { config?: unknown } | undefined } }).session;
+    lastRequestRoute = routeFrom(liveSession?.requestHeader?.()?.config);
   } catch {
     requestReadError = "ROUTE_REQUEST_HEADER_UNAVAILABLE";
   }

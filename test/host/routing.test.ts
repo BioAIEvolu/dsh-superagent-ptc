@@ -36,7 +36,8 @@ async function fixture(policy: SetModelPolicyInput["policy"] = validPolicy) {
   const agents = new Map<string, any>();
   const makeAgent = (id: string, preset: string, route: ModelRoute) => {
     const agent = {
-      id, status: "running", currentPreset: preset, session: { header: { agentPreset: preset } },
+      id, status: "running", currentPreset: preset,
+      session: { header: { agentPreset: preset }, requestHeader: () => requests.has(id) ? { config: requests.get(id) } : undefined },
       model: {
         current: () => selections.get(id),
         select: (selection: ModelRoute) => { selections.set(id, structuredClone(selection)); },
@@ -63,9 +64,6 @@ async function fixture(policy: SetModelPolicyInput["policy"] = validPolicy) {
       observeSession: async (id: string) => ({
         projections: { values: { agentPreset: agents.get(id)?.currentPreset ?? null } },
         [Symbol.dispose]: () => {},
-      }),
-      inspectSession: async (id: string, read: (session: unknown) => unknown) => read({
-        requestHeader: () => requests.has(id) ? { config: requests.get(id) } : undefined,
       }),
     },
   };

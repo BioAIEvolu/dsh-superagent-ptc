@@ -138,7 +138,7 @@ Worker 在收到完整当前 Mandate 与动作前保持待命；收到后才开�
 
 ## 安装
 
-要求 DSH `>=0.2.2-rc.5 <0.3.0-0`，Node `^22.19.0 || >=24`。
+要求 DSH `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`，Node `^22.19.0 || >=24`。
 
 ```bash
 # 从 npm 安装到当前 profile
@@ -217,7 +217,7 @@ prepare/bind 后由 Worker 执行并 report；reported_done 后才 bindReviewer�
 
 | 项 | 值 |
 | --- | --- |
-| DSH | `>=0.2.2-rc.5 <0.3.0-0`（验证基线 `0.2.2-rc.5`） |
+| DSH | `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`（验证基线 `0.2.2-rc.5`；0.3 线待实机验收） |
 | Node | `^22.19.0 || >=24.0.0` |
 | 宿主 peer | `dsh-session`、`dsh-storage-domain`、`dsh-tools`、`react` |
 | 客户端 | web surface；`@deepseek-ai/dsh-client-connection`、`ui-conversation`、`ui-sidebar-right`、`ui-subagent` |

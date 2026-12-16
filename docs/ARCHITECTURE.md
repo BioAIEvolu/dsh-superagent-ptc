@@ -1,6 +1,6 @@
 # SuperAgent PTC 架构
 
-本文描述当前 `dsh-superagent-ptc` 实现，而非早期研究草案。包版本以 `package.json` 为准，目标宿主为 DSH `>=0.2.2-rc.5 <0.3.0-0`。运行时验证以 [VALIDATION.md](VALIDATION.md) 为准；架构存在不等于每项模型行为已运行验证。
+本文描述当前 `dsh-superagent-ptc` 实现，而非早期研究草案。包版本以 `package.json` 为准，目标宿主为 DSH `>=0.2.2-rc.5 <0.3.0-0 || >=0.3.0-rc.2 <0.4.0-0`。运行时验证以 [VALIDATION.md](VALIDATION.md) 为准；架构存在不等于每项模型行为已运行验证。
 
 ## 1. 架构决策
 
@@ -8,7 +8,7 @@ SuperAgent PTC 是 **Preset-first、宿主原生执行、插件增量监管**：
 
 - 包名 `dsh-superagent-ptc`（npm 公开包，仓库与安装方式见 README）；预设显示名 **SuperAgent PTC**，与标准、创造、PTC、极简完整并列。
 - 稳定内部 ID 不随显示名/包名改变：preset ID `super-agent`、既有 `super_*` 工具、storageDomain `super_agent_mode`、SnapshotProof record 等持久标识保持兼容；名称变化不构成状态迁移。新增 `super_route` 是能力扩展，不改变原有 ID。
-- 直接组合当前 `@deepseek-ai/dsh-tool-executor-ptc`，不使用 deprecated 的 tool-presentation PTC 包装；
+- 直接组合当前 `@deepseek-ai/dsh-tool-registry-ptc`（0.3.0-rc.2 起的根注册表名；0.2.2-rc.5 线上曾为 `@deepseek-ai/dsh-tool-executor-ptc`），不使用 deprecated 的 tool-presentation PTC 包装；
 - 原生 Agent/Session、Goal、subagent、Agent Teams/Task 保持执行权威；
 - 插件新增 Run/Obligation/Anchor/WorkItem/Mandate/Evidence/GateDecision/AuditEvent 及监管投影；
 - 不实现第二套 Agent loop、REPL、全局模型路由引擎、Team 任务板、SQLite 执行库或通用工作流画布。`super_route` 仅是当前 root Run 的策略与故障适配，与 DS Bot 无关。

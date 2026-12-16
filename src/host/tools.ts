@@ -1,5 +1,6 @@
 import type { Context } from "@deepseek-ai/cordis";
 import { defineTool, type ParameterSchemaSpec, type ToolRunContext } from "@deepseek-ai/dsh-tools";
+import type { Agent } from "@deepseek-ai/dsh-agent";
 import type {} from "@deepseek-ai/dsh-session-query";
 import {
   type CoreError,
@@ -417,8 +418,8 @@ function safeState(repository: RunRepository, ctx: Context, exec: ToolRunContext
   try { return repository.read(rootOf(ctx, exec.agent).id); } catch { return null; }
 }
 
-function register(ctx: Context, repository: RunRepository, name: keyof typeof SUPER_TOOL_PARAMETERS, description: string, parameters: ParameterSchemaSpec, readAction?: (args: unknown) => boolean): () => void {
-  return ctx.tools.register(defineTool({
+function defineSuperTool(ctx: Context, repository: RunRepository, name: keyof typeof SUPER_TOOL_PARAMETERS, description: string, parameters: ParameterSchemaSpec, readAction?: (args: unknown) => boolean) {
+  return defineTool({
     name,
     description,
     parameters,
@@ -431,20 +432,98 @@ function register(ctx: Context, repository: RunRepository, name: keyof typeof SU
         return failure(new HostError("HOST_CONTRACT_UNKNOWN", errorMessage(error)), safeState(repository, ctx, exec));
       }
     }) as never,
-  }), {
-    when: ({ agent, signal }) => canUseSuperTools(ctx, repository, agent, signal),
   });
 }
 
 export function registerSuperTools(ctx: Context, repository: RunRepository): () => void {
-  const disposers = [
-    register(ctx, repository, "super_run", "Operate only the current native root Run. Create/show/plan/pause/resume/replan/recover/complete. Recover verifies the last native SnapshotProof before replacing quarantined state.", SUPER_TOOL_PARAMETERS.super_run, args => record(args).action === "show"),
-    register(ctx, repository, "super_anchor", "Create/show/list versioned user-instruction anchors for the current root Run.", SUPER_TOOL_PARAMETERS.super_anchor, args => ["show", "history"].includes(String(record(args).action))),
-    register(ctx, repository, "super_mandate", "Prepare/bind native execution and Reviewer SessionIds; bound Worker reports done. No aliases or self-reported roles. " + REVIEWER_COMPOSITION_GUIDANCE, SUPER_TOOL_PARAMETERS.super_mandate, args => record(args).action === "show"),
-    register(ctx, repository, "super_evidence", "Record model_reported evidence, observe supported native tool facts, or verify mandate_delivery from real Lead/Worker Sessions and directly record host_observed coverage or host_contract; list current-root evidence.", SUPER_TOOL_PARAMETERS.super_evidence, args => record(args).action === "list"),
-    register(ctx, repository, "super_review", "Bound read-only Reviewer evaluates/decides/releases the current attempt using valid evidence. " + REVIEWER_COMPOSITION_GUIDANCE, SUPER_TOOL_PARAMETERS.super_review, args => record(args).action === "evaluate"),
-    register(ctx, repository, "super_route", "Root Lead sets/shows the Run model policy, inspects actual native child routes, or performs an authorized bounded switch. Does not create Agents or bypass model pools/permissions.", SUPER_TOOL_PARAMETERS.super_route, args => ["show", "inspect"].includes(String(record(args).action))),
-    register(ctx, repository, "super_snapshot", "Read the current native root supervision and native execution projection.", {}, () => true),
+  const definitions = [
+    defineSuperTool(ctx, repository, "super_run", "Operate only the current native root Run. Create/show/plan/pause/resume/replan/recover/complete. Recover verifies the last native SnapshotProof before replacing quarantined state.", SUPER_TOOL_PARAMETERS.super_run, args => record(args).action === "show"),
+    defineSuperTool(ctx, repository, "super_anchor", "Create/show/list versioned user-instruction anchors for the current root Run.", SUPER_TOOL_PARAMETERS.super_anchor, args => ["show", "history"].includes(String(record(args).action))),
+    defineSuperTool(ctx, repository, "super_mandate", "Prepare/bind native execution and Reviewer SessionIds; bound Worker reports done. No aliases or self-reported roles. " + REVIEWER_COMPOSITION_GUIDANCE, SUPER_TOOL_PARAMETERS.super_mandate, args => record(args).action === "show"),
+    defineSuperTool(ctx, repository, "super_evidence", "Record model_reported evidence, observe supported native tool facts, or verify mandate_delivery from real Lead/Worker Sessions and directly record host_observed coverage or host_contract; list current-root evidence.", SUPER_TOOL_PARAMETERS.super_evidence, args => record(args).action === "list"),
+    defineSuperTool(ctx, repository, "super_review", "Bound read-only Reviewer evaluates/decides/releases the current attempt using valid evidence. " + REVIEWER_COMPOSITION_GUIDANCE, SUPER_TOOL_PARAMETERS.super_review, args => record(args).action === "evaluate"),
+    defineSuperTool(ctx, repository, "super_route", "Root Lead sets/shows the Run model policy, inspects actual native child routes, or performs an authorized bounded switch. Does not create Agents or bypass model pools/permissions.", SUPER_TOOL_PARAMETERS.super_route, args => ["show", "inspect"].includes(String(record(args).action))),
+    defineSuperTool(ctx, repository, "super_snapshot", "Read the current native root supervision and native execution projection.", {}, () => true),
   ];
-  return () => { for (const dispose of disposers.reverse()) dispose(); };
+  const registryWorld = typeof (ctx.tools as unknown as { include?: unknown }).include === "function";
+  if (!registryWorld) {
+    // 0.2.2-rc.5 world: step-time condition evaluated by the host before prompt assembly.
+    const legacyRegister = ctx.tools.register as unknown as (definition: unknown, options: { when: (context: { agent: Agent; signal: AbortSignal }) => Promise<boolean> }) => () => void;
+    const disposers = definitions.map(definition => legacyRegister(definition, {
+      when: ({ agent, signal }) => canUseSuperTools(ctx, repository, agent, signal),
+    }));
+    return () => { for (const dispose of disposers.reverse()) dispose(); };
+  }
+  return mountAgentToolRegistry(ctx, repository, definitions);
+}
+
+/**
+ * 0.3.0-rc.2 world: per-Agent visibility through an AgentToolRegistry included in ctx.tools.
+ * Visibility is recomputed for the Agent set on agent/created, on agent-preset/selected, on agent/disposed,
+ * and once at load for every existing Agent. A failing or unknown identity gets no super tools (fail closed).
+ */
+function mountAgentToolRegistry(ctx: Context, repository: RunRepository, definitions: readonly unknown[]): () => void {
+  const tools = ctx.tools as unknown as {
+    include?: (registry: SuperToolRegistry) => () => void;
+  };
+  if (typeof tools.include !== "function") {
+    throw new Error("host reports the registry world but exposes no ctx.tools.include; refusing to mount super tools");
+  }
+  const registry = new SuperToolRegistry(definitions);
+  const disposers: (() => void)[] = [tools.include(registry)];
+  let disposed = false;
+
+  const refreshOne = async (agent: Agent, signal?: AbortSignal): Promise<void> => {
+    if (disposed) return;
+    try {
+      registry.set(agent, (await canUseSuperTools(ctx, repository, agent, signal)) ? registry.names : []);
+    } catch {
+      registry.set(agent, []);
+    }
+  };
+  const refreshAll = async (): Promise<void> => {
+    if (disposed) return;
+    const agents = typeof (ctx.agents as { list?: () => Agent[] }).list === "function" ? ctx.agents.list() : [];
+    for (const agent of agents) await refreshOne(agent);
+  };
+
+  disposers.push(ctx.on("agent/created" as never, ((payload: { agent: Agent; signal?: AbortSignal }) => { void refreshOne(payload.agent, payload.signal); }) as never));
+  disposers.push(ctx.on("agent-preset/selected" as never, (() => { void refreshAll(); }) as never));
+  disposers.push(ctx.on("agent/disposed" as never, ((payload: { agent: Agent }) => { registry.forget(payload.agent); }) as never));
+  void refreshAll();
+
+  return () => {
+    disposed = true;
+    for (const dispose of disposers.reverse()) dispose();
+    registry.dispose();
+  };
+}
+
+/**
+ * Stand-in for the pipeline AgentToolRegistry surface that ctx.tools.include() reads: get/getAll per scope,
+ * plus set(agent, names) / forget(agent) for the provider. It is installed by include(), so the root that
+ * selects ctx.tools resolves each Agent's visible definitions from here.
+ */
+class SuperToolRegistry {
+  readonly names: readonly string[];
+  private readonly definitions: Map<string, unknown>;
+  private readonly visible = new WeakMap<object, Set<string>>();
+  constructor(definitions: readonly unknown[]) {
+    this.definitions = new Map(definitions.map(definition => [(definition as { name: string }).name, definition]));
+    this.names = [...this.definitions.keys()];
+  }
+  get(name: string, scope?: unknown): unknown {
+    if (scope === undefined) return this.definitions.get(name);
+    return this.visible.get(scope as object)?.has(name) ? this.definitions.get(name) : undefined;
+  }
+  getAll(scope?: unknown): unknown[] {
+    if (scope === undefined) return [...this.definitions.values()];
+    const allowed = this.visible.get(scope as object);
+    return allowed ? [...allowed].map(name => this.definitions.get(name)).filter(entry => entry !== undefined) : [];
+  }
+  set(agent: Agent, names: readonly string[]): void {
+    this.visible.set(agent as object, new Set(names));
+  }
+  forget(agent: Agent): void { this.visible.delete(agent as object); }
+  dispose(): void { this.definitions.clear(); }
 }

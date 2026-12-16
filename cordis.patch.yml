@@ -1,7 +1,7 @@
 # dsh-superagent-ptc — DSH >=0.2.2-rc.5 <0.3.0-0 profile bundle patch.
 # One global bare-package Host row enables client-module discovery; super tools/prompt
 # use current-preset/bound-Reviewer conditions and never leak into ordinary sessions.
-# Tool composition follows the installed official PTC preset. The PTC executor
+# Tool composition follows the installed official PTC preset. The PTC tool registry
 # is mounted directly; Agent Teams remains host-controlled per agent.
 - insert:
     - id: super-agent-host-global
@@ -152,8 +152,8 @@
             config:
               fetch: true
               searchTimeoutMs: 60000
-          - id: tool-executor-ptc
-            name: '@deepseek-ai/dsh-tool-executor-ptc'
+          - id: tool-registry-ptc
+            name: '@deepseek-ai/dsh-tool-registry-ptc'
           - id: present
             name: '@deepseek-ai/dsh-tool-present'
           - id: tool-office
